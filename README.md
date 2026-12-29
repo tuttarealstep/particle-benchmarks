@@ -6,6 +6,10 @@
 
 Only the simulation step is timed: no server, network, GPU, renderer or framework is involved. Every runtime must also produce the same checksum at every particle count, otherwise the summary script fails.
 
+<p align="center">
+  <img src="assets/particle-benchmark-preview.gif" width="540" alt="Particle benchmark at 1 million particles">
+</p>
+
 ## Results
 
 Median milliseconds per simulation step, lower is better. The fastest median in each row is in bold.
@@ -113,5 +117,6 @@ The animation shows a sample of the particles, and its speed is scaled to the fa
 ```text
 src/        Simulation kernels, one per language
 scripts/    Suite runner, summary and video renderer
+assets/     README media
 results/    Raw samples (<runtime>-<pass>.csv) and summaries
 ```
