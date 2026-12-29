@@ -1,0 +1,84 @@
+namespace particle_blood
+
+pub fn init(n: u64) -> Vec<f64> {
+    let p = Vec.filled(n * 4, 0.0f64)
+    for i in 0..n {
+        let k = i * 4
+        p[k] = ((i * 17) % 1024).to_f64()
+        p[k + 1] = ((i * 31) % 768).to_f64()
+        p[k + 2] = (i % 29).to_f64() * 0.25 - 3.5
+        p[k + 3] = (i % 23).to_f64() * 0.25 - 2.75
+    }
+    p
+}
+
+pub fn step(mut p: Vec<f64>, n: u64) {
+    for i in 0..n {
+        let k = i * 4
+        let x = p[k]
+        let y = p[k + 1]
+        let vx = p[k + 2]
+        let vy = p[k + 3]
+        vy += 0.125
+        x += vx
+        y += vy
+        if x < 0.0 {
+            x = -x
+            vx = -vx
+        } else if x > 1024.0 {
+            x = 2048.0 - x
+            vx = -vx
+        }
+        if y < 0.0 {
+            y = -y
+            vy = -vy
+        } else if y > 768.0 {
+            y = 1536.0 - y
+            vy = -vy
+        }
+        p[k] = x
+        p[k + 1] = y
+        p[k + 2] = vx
+        p[k + 3] = vy
+    }
+}
+
+pub fn checksum(p: Vec<f64>) -> f64 {
+    let s = 0.0f64
+    for i in 0..p.len() {
+        s += p[i] * ((i % 4) + 1).to_f64()
+    }
+    s
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError } {
+    let counts: Vec<u64> = [1000, 10000, 50000, 250000, 1000000]
+    for n in counts {
+        let steps = std.num.max(2u64, 2000000 / n)
+        let warm = init(n)
+        for _ in 0..steps {
+            step(mut warm, n)
+        }
+        let check_warm = checksum(warm)
+        std.sys.Stdio.eprintln("warm $n $check_warm")
+        for r in 0..5u64 {
+            let p = init(n)
+            let t = std.time.Timer.start()
+            for _ in 0..steps {
+                step(mut p, n)
+            }
+            let ns = t.elapsed_ns()
+            let sum = checksum(p)
+            std.sys.Stdio.write_out("$n,$steps,$r,$ns,$sum\n")?
+        }
+    }
+}
+
+test "one particle bounces" {
+    let p = init(1)
+    step(mut p, 1)
+    assert p[0] == 3.5
+    assert p[1] == 2.625
+    assert p[2] == 3.5
+    assert p[3] == 2.625
+}

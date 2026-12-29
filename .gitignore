@@ -1,0 +1,6 @@
+build/
+src/particle_blood/particles-blood
+__pycache__/
+*.pyc
+/particle-test.mp4
+/preview.png

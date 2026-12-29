@@ -1,0 +1,5 @@
+Package {
+    name: "particle_blood"
+    version: "0.1.0"
+    entry: "particle_blood.main"
+}
